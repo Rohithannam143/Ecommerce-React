@@ -1,7 +1,12 @@
 import express from 'express'
 import cors from 'cors'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const app = express()
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const clientDist = path.resolve(__dirname, '../client/dist')
+
 app.use(cors())
 app.use(express.json())
 
@@ -32,4 +37,11 @@ app.post('/api/orders',(req,res)=>{
   if(!Array.isArray(items)||items.length===0) return res.status(400).json({error:'Your cart is empty.'})
   res.status(201).json({message:'Order received. Connect a payment provider to complete checkout.',orderId:'VD-'+Date.now(),customer:customer||null})
 })
+
+app.use(express.static(clientDist))
+app.use((req,res,next)=>{
+  if(req.method==='GET'&&!req.path.startsWith('/api/')) return res.sendFile(path.join(clientDist,'index.html'))
+  next()
+})
+
 export default app
